@@ -45,3 +45,7 @@ dotnet run --project samples/ProcessSpc.Demo
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Author
+
+Developed by [İhsan Yamak](https://github.com/ihsanyamak).
