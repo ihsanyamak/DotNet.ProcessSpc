@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>DotNet.ProcessSpc</RootNamespace>
+    <Description>Zero-dependency industrial Statistical Process Control (Cp/Cpk), batch dosing giveaway &amp; in-flight optimization, and plant reliability (MTBF/MTTR/OEE/Pareto) analytics engine for .NET.</Description>
+  </PropertyGroup>
+</Project>
