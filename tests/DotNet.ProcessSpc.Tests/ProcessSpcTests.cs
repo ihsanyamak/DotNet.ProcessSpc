@@ -66,4 +66,37 @@ public sealed class ProcessSpcTests
         Assert.Equal(95.0, oee.Quality);
         Assert.Equal(71.25, oee.OeePercent);
     }
+
+    [Fact]
+    public void EdgeCases_SpcSampleGuardPerRowCostOverlappingDowntimeAndOeeBounds()
+    {
+        // Single sample or NaN must throw instead of faking Cp=2.0
+        Assert.Throws<ArgumentException>(() => SpcAnalyzer.Analyze([0.5], -1.0, 1.0));
+        Assert.Throws<ArgumentException>(() => SpcAnalyzer.Analyze([0.1, double.NaN], -1.0, 1.0));
+
+        // Zero variance inside spec returns +Infinity
+        var constSpc = SpcAnalyzer.Analyze([0.0, 0.0, 0.0], -1.0, 1.0);
+        Assert.True(double.IsPositiveInfinity(constSpc.Cpk));
+
+        // Per-row giveaway cost & per-row tolerance violations
+        var mat = DosingOptimizer.AnalyzeMaterials([
+            new BatchDosingSample("M1", "S1", 10, 11.0, 0.5, UnitCost: 100.0, 10),  // +1kg * 100 = 100 (violation)
+            new BatchDosingSample("M1", "S1", 10, 10.2, 0.5, UnitCost: 10.0, 10)    // +0.2kg * 10 = 2 (in tolerance)
+        ])[0];
+        Assert.Equal(102.0, mat.GiveawayCost, precision: 2);
+        Assert.Equal(1, mat.ToleranceViolations);
+
+        // Overlapping downtime intervals merge cleanly (10:00..12:00 + 11:00..13:00 = 3h, NOT 4h)
+        var t0 = DateTimeOffset.UtcNow;
+        var pareto = ReliabilityAnalyzer.AnalyzePareto([
+            new DowntimeEvent("EQ-1", t0, t0.AddHours(2)),
+            new DowntimeEvent("EQ-1", t0.AddHours(1), t0.AddHours(3))
+        ], plannedOperatingHours: 10.0);
+        Assert.Equal(3.0, pareto[0].TotalDowntimeHours, precision: 2);
+        Assert.Equal(70.0, pareto[0].AvailabilityPercent, precision: 2);
+
+        // OEE rejects goodUnits > totalUnits or non-positive cycle time
+        Assert.Throws<ArgumentOutOfRangeException>(() => ReliabilityAnalyzer.ComputeOee(480, 0, 2.0, 100, 105));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ReliabilityAnalyzer.ComputeOee(480, 0, 0.0, 100, 90));
+    }
 }

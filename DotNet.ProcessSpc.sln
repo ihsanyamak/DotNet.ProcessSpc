@@ -2,11 +2,11 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DotNet.ProcessSpc", "src\DotNet.ProcessSpc\DotNet.ProcessSpc.csproj", "{6A000001-0001-4000-8000-000000000001}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DotNet.ProcessSpc", "src\DotNet.ProcessSpc\DotNet.ProcessSpc.csproj", "{14AFB6CF-6BD3-4842-8431-6FCAB02FB67E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProcessSpc.Demo", "samples\ProcessSpc.Demo\ProcessSpc.Demo.csproj", "{6A000001-0002-4000-8000-000000000002}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProcessSpc.Demo", "samples\ProcessSpc.Demo\ProcessSpc.Demo.csproj", "{14993E8C-ED6B-45CF-9185-A6603C50464A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DotNet.ProcessSpc.Tests", "tests\DotNet.ProcessSpc.Tests\DotNet.ProcessSpc.Tests.csproj", "{6A000001-0003-4000-8000-000000000003}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DotNet.ProcessSpc.Tests", "tests\DotNet.ProcessSpc.Tests\DotNet.ProcessSpc.Tests.csproj", "{90429204-FE4B-4A22-858C-7A2187353536}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -14,17 +14,17 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{6A000001-0001-4000-8000-000000000001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{6A000001-0001-4000-8000-000000000001}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{6A000001-0001-4000-8000-000000000001}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{6A000001-0001-4000-8000-000000000001}.Release|Any CPU.Build.0 = Release|Any CPU
-		{6A000001-0002-4000-8000-000000000002}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{6A000001-0002-4000-8000-000000000002}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{6A000001-0002-4000-8000-000000000002}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{6A000001-0002-4000-8000-000000000002}.Release|Any CPU.Build.0 = Release|Any CPU
-		{6A000001-0003-4000-8000-000000000003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{6A000001-0003-4000-8000-000000000003}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{6A000001-0003-4000-8000-000000000003}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{6A000001-0003-4000-8000-000000000003}.Release|Any CPU.Build.0 = Release|Any CPU
+		{14AFB6CF-6BD3-4842-8431-6FCAB02FB67E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{14AFB6CF-6BD3-4842-8431-6FCAB02FB67E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{14AFB6CF-6BD3-4842-8431-6FCAB02FB67E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{14AFB6CF-6BD3-4842-8431-6FCAB02FB67E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{14993E8C-ED6B-45CF-9185-A6603C50464A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{14993E8C-ED6B-45CF-9185-A6603C50464A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{14993E8C-ED6B-45CF-9185-A6603C50464A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{14993E8C-ED6B-45CF-9185-A6603C50464A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{90429204-FE4B-4A22-858C-7A2187353536}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{90429204-FE4B-4A22-858C-7A2187353536}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{90429204-FE4B-4A22-858C-7A2187353536}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{90429204-FE4B-4A22-858C-7A2187353536}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

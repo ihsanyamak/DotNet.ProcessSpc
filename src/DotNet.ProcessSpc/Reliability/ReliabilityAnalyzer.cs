@@ -29,7 +29,7 @@ public sealed record OeeReport(
 
 /// <summary>
 /// Calculates industrial plant reliability metrics: MTBF, MTTR, Availability %, OEE,
-/// and 80/20 Pareto downtime bad-actor rankings.
+/// and 80/20 Pareto downtime bad-actor rankings (with overlapping interval merging).
 /// </summary>
 public static class ReliabilityAnalyzer
 {
@@ -38,15 +38,17 @@ public static class ReliabilityAnalyzer
         double plannedOperatingHours)
     {
         ArgumentNullException.ThrowIfNull(events);
-        if (plannedOperatingHours <= 0)
+        if (!double.IsFinite(plannedOperatingHours) || plannedOperatingHours <= 0)
             throw new ArgumentOutOfRangeException(nameof(plannedOperatingHours), "Planned operating hours must be positive.");
 
         var perEquipment = events
             .GroupBy(e => e.EquipmentId, StringComparer.OrdinalIgnoreCase)
             .Select(g =>
             {
-                int failures = g.Count();
-                double downtime = Math.Min(plannedOperatingHours, g.Sum(x => x.DurationHours));
+                var validEvents = g.Where(x => x.EndUtc > x.StartUtc).ToList();
+                int failures = validEvents.Count;
+                double mergedHours = ComputeMergedDowntimeHours(validEvents);
+                double downtime = Math.Min(plannedOperatingHours, mergedHours);
                 double uptime = Math.Max(0.0, plannedOperatingHours - downtime);
                 double availability = uptime / plannedOperatingHours * 100.0;
                 double? mtbf = failures > 0 ? uptime / failures : null;
@@ -87,8 +89,14 @@ public static class ReliabilityAnalyzer
         int totalUnitsProduced,
         int goodUnitsProduced)
     {
-        if (plannedProductionMinutes <= 0)
+        if (!double.IsFinite(plannedProductionMinutes) || plannedProductionMinutes <= 0)
             throw new ArgumentOutOfRangeException(nameof(plannedProductionMinutes));
+        if (!double.IsFinite(idealCycleTimeSeconds) || idealCycleTimeSeconds <= 0)
+            throw new ArgumentOutOfRangeException(nameof(idealCycleTimeSeconds), "Ideal cycle time must be positive.");
+        if (totalUnitsProduced < 0)
+            throw new ArgumentOutOfRangeException(nameof(totalUnitsProduced));
+        if (goodUnitsProduced < 0 || goodUnitsProduced > totalUnitsProduced)
+            throw new ArgumentOutOfRangeException(nameof(goodUnitsProduced), "Good units must be between 0 and totalUnitsProduced.");
 
         double runTimeMinutes = Math.Max(0.0, plannedProductionMinutes - Math.Max(0.0, downtimeMinutes));
         double availability = Math.Clamp(runTimeMinutes / plannedProductionMinutes, 0.0, 1.0);
@@ -104,5 +112,32 @@ public static class ReliabilityAnalyzer
             Math.Round(performance * 100.0, 2),
             Math.Round(quality * 100.0, 2),
             Math.Round(availability * performance * quality * 100.0, 2));
+    }
+
+    private static double ComputeMergedDowntimeHours(List<DowntimeEvent> events)
+    {
+        if (events.Count == 0) return 0.0;
+        var ordered = events.OrderBy(e => e.StartUtc).ToList();
+        var curStart = ordered[0].StartUtc;
+        var curEnd = ordered[0].EndUtc;
+        double totalHours = 0.0;
+
+        for (int i = 1; i < ordered.Count; i++)
+        {
+            if (ordered[i].StartUtc <= curEnd)
+            {
+                if (ordered[i].EndUtc > curEnd)
+                    curEnd = ordered[i].EndUtc;
+            }
+            else
+            {
+                totalHours += (curEnd - curStart).TotalHours;
+                curStart = ordered[i].StartUtc;
+                curEnd = ordered[i].EndUtc;
+            }
+        }
+
+        totalHours += (curEnd - curStart).TotalHours;
+        return totalHours;
     }
 }

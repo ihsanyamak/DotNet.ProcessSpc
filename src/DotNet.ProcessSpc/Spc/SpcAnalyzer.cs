@@ -32,20 +32,30 @@ public static class SpcAnalyzer
     public static SpcSummary Analyze(IReadOnlyCollection<double> values, double lowerSpecLimit, double upperSpecLimit)
     {
         ArgumentNullException.ThrowIfNull(values);
-        if (upperSpecLimit <= lowerSpecLimit)
-            throw new ArgumentException("UpperSpecLimit must be greater than LowerSpecLimit.");
-        if (values.Count == 0)
-            throw new ArgumentException("At least one sample is required.", nameof(values));
+        if (!double.IsFinite(lowerSpecLimit) || !double.IsFinite(upperSpecLimit) || upperSpecLimit <= lowerSpecLimit)
+            throw new ArgumentException("UpperSpecLimit must be finite and greater than LowerSpecLimit.");
+        if (values.Count < 2)
+            throw new ArgumentException("At least 2 samples are required to compute sample standard deviation and Cp/Cpk.", nameof(values));
+        if (values.Any(v => !double.IsFinite(v)))
+            throw new ArgumentException("All samples must be finite numbers.", nameof(values));
 
         int n = values.Count;
         double mean = values.Average();
-        double variance = n > 1 ? values.Sum(v => Math.Pow(v - mean, 2)) / (n - 1) : 0.0;
+        double variance = values.Sum(v => Math.Pow(v - mean, 2)) / (n - 1);
         double stdDev = Math.Sqrt(variance);
 
-        double cp = stdDev > 1e-6 ? (upperSpecLimit - lowerSpecLimit) / (6.0 * stdDev) : 2.0;
-        double cpk = stdDev > 1e-6
-            ? Math.Min((upperSpecLimit - mean) / (3.0 * stdDev), (mean - lowerSpecLimit) / (3.0 * stdDev))
-            : (mean >= lowerSpecLimit && mean <= upperSpecLimit ? 2.0 : 0.0);
+        double cp;
+        double cpk;
+        if (stdDev > 1e-9)
+        {
+            cp = (upperSpecLimit - lowerSpecLimit) / (6.0 * stdDev);
+            cpk = Math.Min((upperSpecLimit - mean) / (3.0 * stdDev), (mean - lowerSpecLimit) / (3.0 * stdDev));
+        }
+        else
+        {
+            cp = double.PositiveInfinity;
+            cpk = mean >= lowerSpecLimit && mean <= upperSpecLimit ? double.PositiveInfinity : 0.0;
+        }
 
         int outOfSpec = values.Count(v => v < lowerSpecLimit || v > upperSpecLimit);
         double oosPct = (double)outOfSpec / n * 100.0;
@@ -56,8 +66,8 @@ public static class SpcAnalyzer
             Math.Round(stdDev, 4),
             lowerSpecLimit,
             upperSpecLimit,
-            Math.Round(cp, 3),
-            Math.Round(cpk, 3),
+            double.IsFinite(cp) ? Math.Round(cp, 3) : cp,
+            double.IsFinite(cpk) ? Math.Round(cpk, 3) : cpk,
             outOfSpec,
             Math.Round(oosPct, 2),
             ClassifyCpk(cpk));
